@@ -1,5 +1,12 @@
 # Change Log
 
+## 1.5.0
+- Added translation support for additional English Bible Gateway editions: AMPC, CEB, CEV, CSBA, DARBY, DLNT, DRA, EASY, ERV, EXB, GNT, HCSB, ICB, MOUNCE, NABRE, NCB, NCV, NIRV, NRSVA, NRSVACE, NRSVCE, NTFE, OJB, RGT, RSVCE, TLV, VOICE, WE, WYC
+- Added Hebrew support for WLC and HHH, and Greek New Testament support for SBLGNT, THGNT, TR1550, TR1894 and WHNU
+- Added the remaining Bible Gateway editions that publish passage text in other languages
+- Added `show_inline_notes`, `show_commentary_asides` and `show_inline_headings` to optionally keep Expanded Bible notes, The Voice commentary asides, and inline verse headings
+- The Mounce reverse interlinear keeps each English word together with its transliterated lemma
+
 ## 1.4.0
 - Added `get_raw_output` flag to Base Downloader to obtain passage output as a data structure instead of writing to a local file
 - Added `capitalise_small_caps` flag to Base Downloader and Web Extractor to retain CSS capitalised words

@@ -36,26 +36,44 @@ You can view the API documentation as static HTML documents from `docs\index.htm
 
 ## English
 
-- AMP
-- ASV
 - AKJV
+- AMP
+- AMPC
+- ASV
 - BRG
+- CEB
+- CEV
 - CSB
+- CSBA
+- DARBY
+- DLNT
+- DRA
+- EASY
 - EHV
+- ERV
 - ESV
 - ESVUK
+- EXB
+- GNT
 - GNV
 - GW
+- HCSB
+- ICB
 - ISV
 - JUB
-- KJV
 - KJ21
+- KJV
 - LEB
 - LSB
 - MEV
+- MOUNCE
+- NABRE
 - NASB
 - NASB1995
+- NCB
+- NCV
 - NET
+- NIRV
 - NIV
 - NIVUK
 - NKJV
@@ -63,14 +81,108 @@ You can view the API documentation as static HTML documents from `docs\index.htm
 - NLV
 - NOG
 - NRSV
+- NRSVA
+- NRSVACE
+- NRSVCE
 - NRSVUE
+- NTFE
+- OJB
+- RGT
 - RSV
+- RSVCE
+- TLV
+- VOICE
+- WE
 - WEB
+- WYC
 - YLT
 
-## Español
+## Hebrew
 
-- RVA
+- HHH
+- WLC
+
+## Greek
+
+- SBLGNT
+- THGNT
+- TR1550
+- TR1894
+- WHNU
+
+## Other languages
+
+- Albanian: ALB
+- Amuzgo Guerrero: AMU
+- Arabic: ERV-AR, NAV
+- Awadhi: ERV-AWA
+- Bengali: BERV
+- Bulgarian: BG1940, BOB, BPB, BULG, CBT, ERV-BG
+- Cebuano: APSD-CEB
+- Cherokee: CHR
+- Chhattisgarhi: NCA
+- Chichewa: CCL
+- Chinanteco de Comaltepec: CCO
+- Chinese: CCB, CCBT, CNVS, CNVT, CSBS, CSBT, CUV, CUVMPS, CUVMPT, CUVS, ERV-ZH, RCU17SS, RCU17TS
+- Croatian: CRO, HNZ-RI, SHP
+- Czech: B21, SNC
+- Danish: BPH, DN1933
+- Dutch: BB, HTB
+- Español: BLP, BLPH, CST, DHH, JBS, LBLA, NBLA, NBV, NTV, NVI, PDT, RVA, RVA-2015, RVC, RVR1960, RVR1977, RVR1995, SRV-BRG, TLA
+- Finnish: R1933
+- French: BDS, LSG, NEG1979, SG21
+- German: HOF, LUTH1545, NGU-DE, SCH1951, SCH2000
+- Gujarati: GERV
+- Haitian Creole: HCV, VKF
+- Hawai‘i Pidgin: HWP
+- Hiligaynon: HLGN
+- Hindi: ERV-HI, SHB
+- Hungarian: ERV-HU, KAR, NT-HU
+- Icelandic: ICELAND
+- Indonesian: AMD
+- Italian: BDG, CEI, LND, NR1994, NR2006
+- Jakaltek: JAC
+- Japanese: JERV, JLB
+- K'iche': QUT
+- Kannada: KERV
+- Kaqchikel: CKW
+- Kekchi: KEK
+- Korean: KLB, KOERV
+- Latin: VULGATE
+- Low German: REIMER
+- Luganda: LCB
+- Macedonian: MNT
+- Mam: MVC, MVJ
+- Maori: MAORI
+- Marathi: ERV-MR
+- Nahuatl: NGU
+- Nepali: ERV-NE
+- Norwegian: DNB1930, LB
+- Oriya: ERV-OR
+- Pipil: NBTN
+- Polish: NP, SZ-PL, UBG
+- Portuguese: ARC, NTLH, NVI-PT, NVT, OL, VFL
+- Punjabi: ERV-PA
+- Quichua: MTDS
+- Romanian: NTLR, RMNN
+- Russian: CARS, CARSA, CARST, ERV-RU, NRT, RUSV
+- Serbian: ERV-SR, NSP
+- Slovak: NPK
+- Somali: SOM
+- Sorani: KSS
+- Swahili: SNT, TKU
+- Swedish: NUB, SFB, SFB15, SV1917, SVL
+- Tagalog: ABTAG1978, ABTAG2001, ADB1905, ASND, FSV, MBBTAG, MBBTAG-DC, SND
+- Tamil: ERV-TA
+- Telugu: TERV
+- Thai: ERV-TH, NTV-BIBLE, TNCV
+- Twi: NA-TWI
+- Ukrainian: ERV-UK, UKR
+- Urdu: ERV-UR
+- Uspanteko: USP
+- Vietnamese: BD2011, BPT, NVB
+- Welsh: BWM
+- Yoruba: BYO
 
 # Usage
 

@@ -76,7 +76,6 @@ def get_online_chapter_list(translation, book_name):
         'RGT': 'Revised-Geneva-Translation-RGT-Bible',
         'RSV': 'Revised-Standard-Version-RSV-Bible',
         'RSVCE': 'Revised-Standard-Version-Catholic-Edition-RSVCE-Bible',
-        'TLB': 'The-Living-Bible-TLB',
         'TLV': 'Tree-of-Life-Version-TLV-Bible',
         'TPT': 'The-Passion-Translation-TPT-Bible',  # No longer recognised on Bible Gateway
         'VOICE': 'The-Voice-Bible',
