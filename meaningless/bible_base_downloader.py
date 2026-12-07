@@ -11,94 +11,13 @@ class BaseDownloader:
     An downloader object that stores Bible passages into a local file
     """
 
-    __translations_with_omitted_passages = {
-        'ASV': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                'Romans 16:24'],
-        'CSB': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                'Romans 16:24'],
-        'EHV': ['Matthew 23:14',
-                'Mark 15:28',
-                'Luke 17:36',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                'Romans 16:24'],
-        'ESV': ['Matthew 12:47', 'Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                'Romans 16:24'],
-        'ESVUK': ['Matthew 12:47', 'Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                  'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                  'Luke 17:36', 'Luke 23:17',
-                  'John 5:4',
-                  'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                  'Romans 16:24'],
-        'GW': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-               'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-               'Luke 17:36', 'Luke 23:17',
-               'John 5:4',
-               'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-               'Romans 16:24'],
-        'ISV': ['Mark 15:28',
-                'Luke 17:36',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29'],
-        'LEB': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29'],
-        'NRSV': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                 'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                 'Luke 17:36', 'Luke 23:17',
-                 'John 5:4',
-                 'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                 'Romans 16:24'],
-        'NRSVUE': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                   'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                   'Luke 17:36', 'Luke 23:17',
-                   'John 5:4',
-                   'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                   'Romans 16:24'],
-        'NLT': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                'Romans 16:24'],
-        'NASB': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                 'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 15:28',
-                 'John 5:4',
-                 'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                 'Romans 16:24'],
-        'NET': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 28:29',
-                'Romans 16:24'],
-        # NIVUK has some omitted passages, but they are handled in the Web Extractor such that their contents can be
-        # minimally deduced and thus not require the special passage handling logic in this class
-        'NOG': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
-                'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
-                'Luke 17:36', 'Luke 23:17',
-                'John 5:4',
-                'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
-                'Romans 16:24'],
-    }
+    # See common.TRANSLATIONS_WITH_OMITTED_PASSAGES
 
     def __init__(self, file_writing_function, translation='NIV', show_passage_numbers=True,
                  default_directory=os.getcwd(), strip_excess_whitespace=False, enable_multiprocessing=True,
                  use_ascii_punctuation=False, file_extension='', write_key_as_string=False, capitalise_small_caps=False,
                  get_raw_output=False, show_inline_notes=False, show_commentary_asides=False,
-                 show_inline_headings=False, show_italics=False):
+                 show_inline_headings=False):
         """
         :param file_writing_function: Function definition used to specify how to write to a given file.
                                       The function should only take 2 arguments, which are the file path to write to
@@ -143,9 +62,6 @@ class BaseDownloader:
                                      Headings in their own h1–h4 elements are still omitted.
                                      Defaults to False.
         :type show_inline_headings: bool
-        :param show_italics: If True, Latin letters that the translation prints in italics are converted to Unicode
-                             italic letters. Digits and punctuation stay upright. Defaults to False.
-        :type show_italics: bool
         """
         self.translation = translation
         self.show_passage_numbers = show_passage_numbers
@@ -161,7 +77,6 @@ class BaseDownloader:
         self.show_inline_notes = show_inline_notes
         self.show_commentary_asides = show_commentary_asides
         self.show_inline_headings = show_inline_headings
-        self.show_italics = show_italics
 
     def download_passage(self, book, chapter, passage, file_path=''):
         """
@@ -323,8 +238,7 @@ class BaseDownloader:
                                     capitalise_small_caps=self.capitalise_small_caps,
                                     show_inline_notes=self.show_inline_notes,
                                     show_commentary_asides=self.show_commentary_asides,
-                                    show_inline_headings=self.show_inline_headings,
-                                    show_italics=self.show_italics)
+                                    show_inline_headings=self.show_inline_headings)
 
         # Set up the base document with the root-level keys
         # Upon downloading a file, the top-level keys might be ordered differently to when they were inserted.
@@ -444,7 +358,7 @@ class BaseDownloader:
 
         passage_num = passage_from
         is_translation_with_omitted_passages = online_bible.translation in \
-            self.__translations_with_omitted_passages.keys()
+            common.TRANSLATIONS_WITH_OMITTED_PASSAGES.keys()
         passages = {}
         for passage in passage_list:
             if is_translation_with_omitted_passages:
@@ -454,7 +368,7 @@ class BaseDownloader:
                 # This is to ensure the passage key matches the actual passage contents,
                 # regardless of translation.
                 passage_string = f'{book} {chapter}:{passage_num}'
-                if passage_string in self.__translations_with_omitted_passages[online_bible.translation]:
+                if passage_string in common.TRANSLATIONS_WITH_OMITTED_PASSAGES[online_bible.translation]:
                     passages[self.__key_cast(passage_num)] = ''
                     # Since this passage isn't supposed to exist in the given translation but it is still registered
                     # in the file, the number is upped twice in this loop iteration - once for the omitted

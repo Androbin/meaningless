@@ -282,13 +282,10 @@ class UnitTests(unittest.TestCase):
 
     def test_get_passage_rva_english_alternative_interfaces(self):
         bible = WebExtractor(translation='RVA')
-        # The alternative interfaces enforce language-specific book names
-        self.assertRaises(InvalidSearchError, bible.get_passage, 'Ecclesiastes', 1, 2)
-        self.assertRaises(InvalidSearchError, bible.get_passages, 'Ecclesiastes', 1, 2, 3)
-        self.assertRaises(InvalidSearchError, bible.get_chapter, 'Ecclesiastes', 1)
-        self.assertRaises(InvalidSearchError, bible.get_chapters, 'Ecclesiastes', 1, 2)
-        self.assertRaises(InvalidSearchError, bible.get_book, 'Ecclesiastes')
-        self.assertRaises(InvalidSearchError, bible.get_passage_range, 'Ecclesiastes', 1, 2, 1, 3)
+        # English book names resolve through aliases for RVA as well.
+        self.assertEqual(bible.get_passage('Ecclesiastes', 1, 2), bible.get_passage('Eclesiastés', 1, 2))
+        self.assertEqual(bible.get_passages('Ecclesiastes', 1, 2, 3), bible.get_passages('Eclesiastés', 1, 2, 3))
+        self.assertEqual(bible.get_chapter('Ecclesiastes', 1), bible.get_chapter('Eclesiastés', 1))
 
     def test_get_passage_nivuk_versenum_tags(self):
         bible = WebExtractor(translation='NIVUK')
@@ -545,22 +542,6 @@ class UnitTests(unittest.TestCase):
         # While unconventional, this still resolves to a valid search URL
         self.assertEqual(text1, text2, 'Passage is incorrect')
 
-    def test_show_italics_marks_words_added_for_clarity(self):
-        # NKJV italics are words supplied for clarity. They stay plain text unless the flag is set.
-        plain = WebExtractor(translation='NKJV').search('Genesis 1:10')
-        marked = WebExtractor(translation='NKJV', show_italics=True).search('Genesis 1:10')
-        self.assertIn('dry land Earth', plain)
-        self.assertIn('it was', plain)
-        self.assertIn('dry 𝑙𝑎𝑛𝑑 Earth', marked)
-        self.assertIn('𝑖𝑡 𝑤𝑎𝑠', marked)
-        self.assertNotIn('land', marked)
-        # Punctuation and a verse number inside an italic span stay upright. Only the letters change.
-        cry = WebExtractor(translation='NIV', show_italics=True).search('Matthew 27:46')
-        self.assertIn('“𝐸𝑙𝑖, 𝐸𝑙𝑖,', cry)
-        self.assertIn('𝑠𝑎𝑏𝑎𝑐ℎ𝑡ℎ𝑎𝑛𝑖?”', cry)
-        pericope = WebExtractor(translation='NIV', show_italics=True).search('John 8:6')
-        self.assertTrue(pericope.startswith('⁶ '), pericope)
-        self.assertIn('𝑇ℎ𝑒𝑦 𝑤𝑒𝑟𝑒 𝑢𝑠𝑖𝑛𝑔 𝑡ℎ𝑖𝑠 𝑞𝑢𝑒𝑠𝑡𝑖𝑜𝑛 𝑎𝑠 𝑎 𝑡𝑟𝑎𝑝,', pericope)
 
     def test_added_translations_extract_cleanly(self):
         # One short passage per newly supported edition. The snippets are only long enough to show that
@@ -587,7 +568,6 @@ class UnitTests(unittest.TestCase):
             'NTFE': ('John 1:1', 'The Word was close beside God'),
             'RGT': ('John 1:1', 'In the beginning was the Word'),
             'RSVCE': ('John 1:1', 'In the beginning was the Word'),
-            'TLB': ('John 1:1', '¹-² Before anything else existed, there was Christ'),
             'TLV': ('John 1:1', 'In the beginning was the Word'),
             'WE': ('John 1:1', 'The Word already was'),
             'WYC': ('John 1:1', 'In the beginning was the word'),

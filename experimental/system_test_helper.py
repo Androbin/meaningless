@@ -1,10 +1,8 @@
 import os
 import sys
 sys.path.append('../')
-sys.path.append('../test')
 from meaningless import WebExtractor, YAMLDownloader, yaml_file_interface
 from meaningless.utilities import common
-from system_tests_bible_translations import _OMITTED_PASSAGE_CHECKS
 
 
 def write_baseline(folder, translation, search, index):
@@ -89,18 +87,13 @@ if __name__ == "__main__":
     if 2 in stages:
         print('Note: Only the chapters that contain the checked verses are downloaded.')
         downloader = YAMLDownloader(translation=download_translation, enable_multiprocessing=False, get_raw_output=True)
-        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
+        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
             book = spanish_book if use_spanish_names else english_book
             if common.get_chapter_count(book, download_translation) <= 0:
                 continue
             books_with_omissions.append(book)
-            document = None
-            for chapter in sorted({chapter for chapter, _passage in verse_pairs}):
-                chapter_document = downloader.download_chapter(book, chapter)
-                if document is None:
-                    document = chapter_document
-                else:
-                    document[book].update(chapter_document[book])
+            chapters = sorted({chapter for chapter, _passage in verse_pairs})
+            document = downloader.download_chapters(book, chapters[0], chapters[-1])
             book_folder = f'{output_folder}/{download_translation}'
             os.makedirs(book_folder, exist_ok=True)
             yaml_file_interface.write(f'{book_folder}/{book}.yaml', document)
@@ -108,7 +101,7 @@ if __name__ == "__main__":
 
     input(f'Stage 3: Test data for omitted passages. {continue_message}')
     if 3 in stages:
-        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
+        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
             book = spanish_book if use_spanish_names else english_book
             if book not in books_with_omissions:
                 continue

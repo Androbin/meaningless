@@ -9,29 +9,28 @@ from meaningless.utilities import common, json_file_interface
 
 
 # Editions whose Bible Gateway copyright notice places the text in the public domain, plus KJV, YLT and RVA,
-# which this project treats as public domain. Every other edition stores SHA-256 digests of whole chapters in
-# copyrighted_chapter_digests.json.
+# which this project treats as public domain.
 _PUBLIC_DOMAIN_TRANSLATIONS = frozenset({
     'ALB', 'ASV', 'BULG', 'CEI', 'CHR', 'CUV', 'CUVS', 'DARBY', 'DNB1930', 'DRA', 'KAR', 'KJV',
     'LUTH1545', 'MAORI', 'R1933', 'RUSV', 'RVA', 'SV1917', 'TR1550', 'TR1894', 'UKR', 'WEB', 'WHNU',
     'WLC', 'YLT',
 })
 
-# Verses that some editions omit or print only as a number. Each entry is the English book, the Spanish book,
-# and the chapter/verse pairs to compare after the downloader has numbered that chapter.
-_OMITTED_PASSAGE_CHECKS = (
-    ('Matthew', 'Mateo', ((9, 34), (12, 47), (17, 21), (18, 11), (21, 44), (23, 14))),
-    ('Mark', 'Marcos', ((7, 16), (9, 44), (9, 46), (11, 26), (15, 28), (16, 9), (16, 20))),
-    ('Luke', 'Lucas', ((17, 36), (22, 20), (22, 43), (22, 44), (23, 17), (24, 12), (24, 40))),
-    ('John', 'Juan', ((5, 4), (7, 53), (8, 11))),
-    ('Acts', 'Hechos', ((8, 37), (15, 34), (24, 7), (28, 29))),
-    ('Romans', 'Romanos', ((16, 24),)),
-)
+# Editions that already had system-test fixtures before this PR keep their committed passage text.
+_PREEXISTING_TRANSLATIONS = frozenset({
+    'AKJV', 'AMP', 'ASV', 'BRG', 'CSB', 'EHV', 'ESV', 'ESVUK', 'GNV', 'GW', 'ISV', 'JUB', 'KJ21', 'KJV',
+    'LEB', 'LSB', 'MEV', 'NASB', 'NASB1995', 'NET', 'NIV', 'NIVUK', 'NKJV', 'NLT', 'NLV', 'NOG', 'NRSV',
+    'NRSVUE', 'RSV', 'RVA', 'WEB', 'YLT',
+})
 
 # Baseline chapter used when a copyrighted edition is checked with digests instead of verse text.
 _COPYRIGHTED_BASELINE_CHAPTER = ('Revelation', 21)
 _COPYRIGHTED_CHAPTER_DIGESTS_PATH = './static/system_tests_bible_translations/copyrighted_chapter_digests.json'
 _COPYRIGHTED_CHAPTER_DIGESTS = None
+
+
+def _uses_text_fixtures(translation):
+    return translation in _PUBLIC_DOMAIN_TRANSLATIONS or translation in _PREEXISTING_TRANSLATIONS
 
 
 def _copyrighted_chapter_digests():
@@ -88,7 +87,7 @@ class UnitTests(unittest.TestCase):
         :param translation_contains_nt: Indicates if the translation contains the New Testament. Defaults to True.
         :type translation_contains_nt: bool
         """
-        if translation not in _PUBLIC_DOMAIN_TRANSLATIONS:
+        if not _uses_text_fixtures(translation):
             self._check_committed_chapter_digest(translation)
             return
         bible = WebExtractor(translation=translation)
@@ -120,45 +119,37 @@ class UnitTests(unittest.TestCase):
                                                     actual_result=passage_result,
                                                     is_baseline=True)
 
+
     def check_omitted_passages(self, translation):
         """
         Checks that a translation can return the correct results for all known passages which can be omitted.
 
-        Only the chapters that contain those passages are downloaded. The downloader still numbers every verse in
-        each of those chapters, which is what keeps an omitted verse aligned with its passage number.
-
-        :param translation: Translation code for the tests. For example, 'NIV', 'ESV', 'NLT'
-        :type translation: str
+        Only the chapter span that contains those passages is downloaded for each book. The downloader still
+        numbers every verse in each of those chapters, which is what keeps an omitted verse aligned with its
+        passage number.
         """
-        # The downloader always fetches whole chapters for these checks. Public-domain editions compare the
-        # individual verses. Copyrighted editions compare a SHA-256 of each chapter instead of storing text.
         download_path = f'./tmp/check_omitted_passages/{translation}'
         os.makedirs(download_path, exist_ok=True)
         downloader = JSONDownloader(translation=translation, enable_multiprocessing=False, get_raw_output=True,
                                     default_directory=download_path)
         use_spanish_names = common.get_translation_language(translation) == 'Español'
-        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
+        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
             book = spanish_book if use_spanish_names else english_book
             chapters = sorted({chapter for chapter, _passage in verse_pairs})
-            document = None
-            for chapter in chapters:
-                chapter_document = downloader.download_chapter(book, chapter)
-                if document is None:
-                    document = chapter_document
-                else:
-                    document[book].update(chapter_document[book])
+            # download_chapters fetches the whole span so the downloader builds the chapter map itself.
+            document = downloader.download_chapters(book, chapters[0], chapters[-1])
             json_file_interface.write(os.path.join(download_path, f'{book}.json'), document)
 
         bible = JSONExtractor(translation=translation, default_directory=download_path)
-        if translation in _PUBLIC_DOMAIN_TRANSLATIONS:
-            for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
+        if _uses_text_fixtures(translation):
+            for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
                 book = spanish_book if use_spanish_names else english_book
                 for chapter, passage in verse_pairs:
                     self.check_with_static_passage_contents(translation, book, chapter, passage,
                                                             bible.get_passage(book, chapter, passage), False)
             return
 
-        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
+        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
             book = spanish_book if use_spanish_names else english_book
             for chapter in sorted({chapter for chapter, _passage in verse_pairs}):
                 self._assert_chapter_digest(translation, book, chapter, bible.get_chapter(book, chapter))
@@ -446,8 +437,6 @@ class UnitTests(unittest.TestCase):
     def test_translation_thgnt(self):
         self._check_translation('THGNT', contains_ot=False)
 
-    def test_translation_tlb(self):
-        self._check_translation('TLB')
 
     def test_translation_tlv(self):
         self._check_translation('TLV')

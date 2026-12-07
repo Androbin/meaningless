@@ -9,7 +9,6 @@ import unicodedata
 if __package__:
     from meaningless.utilities.translation_data import (
         ENGLISH_CHAPTER_OVERRIDES,
-        EXTRA_BOOKS,
         GREEK_ALIASES,
         GREEK_BOOKS,
         HHH_ALIASES,
@@ -22,15 +21,13 @@ if __package__:
         WLC_BOOKS,
         copyright_url,
     )
-    from meaningless.utilities.language_catalogues import (
-        BOOK_LISTS,
-        ENGLISH_BOOK_NAMES,
-        OTHER_LANGUAGE_EDITIONS,
+    from meaningless.utilities.other_language_translations import (
+        OTHER_LANGUAGE_TRANSLATIONS,
+        RVA_ENGLISH_ALIASES,
     )
 else:  # pragma: no cover
     from translation_data import (
         ENGLISH_CHAPTER_OVERRIDES,
-        EXTRA_BOOKS,
         GREEK_ALIASES,
         GREEK_BOOKS,
         HHH_ALIASES,
@@ -43,10 +40,9 @@ else:  # pragma: no cover
         WLC_BOOKS,
         copyright_url,
     )
-    from language_catalogues import (
-        BOOK_LISTS,
-        ENGLISH_BOOK_NAMES,
-        OTHER_LANGUAGE_EDITIONS,
+    from other_language_translations import (
+        OTHER_LANGUAGE_TRANSLATIONS,
+        RVA_ENGLISH_ALIASES,
     )
 
 # This is a collection of helper methods used across the various modules.
@@ -209,15 +205,15 @@ def get_chapter_count(book, translation='NIV'):
     >>> get_chapter_count('Revelation', 'DLNT')
     22
     >>> get_chapter_count('Daniel', 'DRA')
-    14
+    12
     >>> get_chapter_count('Tobit', 'CEB')
-    14
+    0
     >>> get_chapter_count('John', 'RVA')
     21
     >>> get_chapter_count('Juan', 'RVR1960')
     21
     >>> get_chapter_count('Tobit', 'BOB')
-    14
+    0
     >>> get_chapter_count('Genesis', 'AMU')
     0
     >>> get_chapter_count('Psalm', 'NGU-DE')
@@ -377,42 +373,6 @@ def organise_numbered_passages(passage_list, passage_from=1, max_gap=30):
             passages[number] = passage
         expected = end + 1
     return passages
-
-
-def italicise_latin_letters(text):
-    """
-    Convert Latin letters to their Unicode mathematical italic forms.
-
-    Digits, punctuation and other scripts are left unchanged, because they have no italic code point.
-    An italic small h is the Planck-constant character, which is the code point Unicode assigns in place of
-    the missing mathematical italic h.
-
-    :param text: String to process
-    :type text: str
-    :return: String with Latin letters italicised
-    :rtype: str
-
-    >>> italicise_latin_letters('was')
-    '𝑤𝑎𝑠'
-    >>> italicise_latin_letters('“Eli,”')
-    '“𝐸𝑙𝑖,”'
-    >>> italicise_latin_letters('sabachthani')
-    '𝑠𝑎𝑏𝑎𝑐ℎ𝑡ℎ𝑎𝑛𝑖'
-    >>> italicise_latin_letters('⁶ 1')
-    '⁶ 1'
-    """
-    italic_text = []
-    for character in text:
-        if 'A' <= character <= 'Z':
-            italic_text.append(chr(0x1D434 + ord(character) - ord('A')))
-        elif character == 'h':
-            # U+1D455 is unassigned; the italic small h lives at U+210E.
-            italic_text.append('\u210e')
-        elif 'a' <= character <= 'z':
-            italic_text.append(chr(0x1D44E + ord(character) - ord('a')))
-        else:
-            italic_text.append(character)
-    return ''.join(italic_text)
 
 
 def get_page(url, retry_count=3, retry_delay=2):
@@ -896,9 +856,9 @@ def _build_translation(code, language, slug, mode=0, edition=None, aliases=None,
     """
     Assemble one entry of BIBLE_TRANSLATIONS.
 
-    Chapter-count overrides and deuterocanonical books discovered on the Bible Gateway book list
-    are applied from the catalogues in translation_data. Native book tables (Hebrew, Greek, OJB)
-    are passed in directly because they do not share the English names.
+    Chapter-count overrides discovered on the Bible Gateway book list are applied from the
+    catalogues in translation_data. Native book tables (Hebrew, Greek, OJB) are passed in
+    directly because they do not share the English names.
     """
     if books is None:
         data = get_bible_data_for_language(language, mode, edition)
@@ -909,7 +869,6 @@ def _build_translation(code, language, slug, mode=0, edition=None, aliases=None,
         language_name = language
     for name, count in ENGLISH_CHAPTER_OVERRIDES.get(code, {}).items():
         book_map[name] = count
-    book_map.update(EXTRA_BOOKS.get(code, {}))
     entry = {
         'Language': language_name,
         'Books': book_map,
@@ -920,6 +879,100 @@ def _build_translation(code, language, slug, mode=0, edition=None, aliases=None,
         entry['Aliases'] = dict(aliases)
     return entry
 
+
+TRANSLATIONS_WITH_OMITTED_PASSAGES = {
+    'ASV': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+            'Romans 16:24'],
+    'CSB': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+            'Romans 16:24'],
+    'EHV': ['Matthew 23:14',
+            'Mark 15:28',
+            'Luke 17:36',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+            'Romans 16:24'],
+    'ESV': ['Matthew 12:47', 'Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+            'Romans 16:24'],
+    'ESVUK': ['Matthew 12:47', 'Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+              'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+              'Luke 17:36', 'Luke 23:17',
+              'John 5:4',
+              'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+              'Romans 16:24'],
+    'GW': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+           'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+           'Luke 17:36', 'Luke 23:17',
+           'John 5:4',
+           'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+           'Romans 16:24'],
+    'ISV': ['Mark 15:28',
+            'Luke 17:36',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29'],
+    'LEB': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29'],
+    'NRSV': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+             'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+             'Luke 17:36', 'Luke 23:17',
+             'John 5:4',
+             'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+             'Romans 16:24'],
+    'NRSVUE': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+               'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+               'Luke 17:36', 'Luke 23:17',
+               'John 5:4',
+               'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+               'Romans 16:24'],
+    'NLT': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+            'Romans 16:24'],
+    'NASB': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+             'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 15:28',
+             'John 5:4',
+             'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+             'Romans 16:24'],
+    'NET': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 7:16', 'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 28:29',
+            'Romans 16:24'],
+    # NIVUK has some omitted passages, but they are handled in the Web Extractor such that their contents can be
+    # minimally deduced and thus not require the special passage handling logic in this class
+    'NOG': ['Matthew 17:21', 'Matthew 18:11', 'Matthew 23:14',
+            'Mark 9:44', 'Mark 9:46', 'Mark 11:26', 'Mark 15:28',
+            'Luke 17:36', 'Luke 23:17',
+            'John 5:4',
+            'Acts 8:37', 'Acts 15:34', 'Acts 24:7', 'Acts 28:29',
+            'Romans 16:24'],
+}
+
+# Passages exercised by the translation system tests. Includes verses that some editions omit and
+# other edge cases such as the ending of Mark and the pericope adulterae.
+SYSTEM_TEST_OMITTED_PASSAGES = (
+    ('Matthew', 'Mateo', ((9, 34), (12, 47), (17, 21), (18, 11), (21, 44), (23, 14))),
+    ('Mark', 'Marcos', ((7, 16), (9, 44), (9, 46), (11, 26), (15, 28), (16, 9), (16, 20))),
+    ('Luke', 'Lucas', ((17, 36), (22, 20), (22, 43), (22, 44), (23, 17), (24, 12), (24, 40))),
+    ('John', 'Juan', ((5, 4), (7, 53), (8, 11))),
+    ('Acts', 'Hechos', ((8, 37), (15, 34), (24, 7), (28, 29))),
+    ('Romans', 'Romanos', ((16, 24),)),
+)
 
 BIBLE_KEY_COPYRIGHT = 'Copyright'
 BIBLE_TRANSLATIONS = {
@@ -1083,7 +1136,6 @@ BIBLE_TRANSLATIONS = {
                               aliases=OJB_ALIASES, books=OJB_BOOKS),
     'RGT': _build_translation('RGT', 'English', 'Revised-Geneva-Translation-RGT-Bible'),
     'RSVCE': _build_translation('RSVCE', 'English', 'Revised-Standard-Version-Catholic-Edition-RSVCE-Bible'),
-    'TLB': _build_translation('TLB', 'English', 'The-Living-Bible-TLB'),
     'TLV': _build_translation('TLV', 'English', 'Tree-of-Life-Version-TLV-Bible'),
     'VOICE': _build_translation('VOICE', 'English', 'The-Voice-Bible'),
     'WE': _build_translation('WE', 'English', 'Worldwide-English-New-Testament-WE', mode=1),
@@ -1105,47 +1157,19 @@ BIBLE_TRANSLATIONS = {
     'WHNU': _build_translation('WHNU', 'Greek', '1881-Westcott-Hort-Greek-New-Testament-WHNU', mode=1,
                                aliases=GREEK_ALIASES),
     # Spanish. The Reina-Valera Antigua entry predates the other-language catalogue and keeps its
-    # curated book list. English names are added with the other editions below.
+    # curated book list, with English names attached as aliases.
     'RVA': {
         **get_bible_data_for_language('Español'),
-        BIBLE_KEY_COPYRIGHT: 'https://www.biblegateway.com/versions/Reina-Valera-Antigua-RVA-Biblia/#copy'
-    }
+        BIBLE_KEY_COPYRIGHT: 'https://www.biblegateway.com/versions/Reina-Valera-Antigua-RVA-Biblia/#copy',
+        'Aliases': dict(RVA_ENGLISH_ALIASES),
+    },
+    # Other-language editions are precomputed in other_language_translations.py.
+    **OTHER_LANGUAGE_TRANSLATIONS,
 }
-
-
-def _register_other_language_editions():
-    """
-    Add the Bible Gateway editions whose book lists are published in another language.
-
-    An edition that is already present, such as RVA, keeps its book list. English names are attached
-    as aliases when they differ from the published name, so a caller can ask for John or Juan.
-    """
-    for code, language, slug, list_key in OTHER_LANGUAGE_EDITIONS:
-        book_map = {}
-        aliases = {}
-        for book_id, name, chapters in BOOK_LISTS[list_key]:
-            book_map[name] = chapters
-            english = ENGLISH_BOOK_NAMES[book_id]
-            if _fold_book_name(english) != _fold_book_name(name):
-                aliases[english] = name
-        if code in BIBLE_TRANSLATIONS:
-            BIBLE_TRANSLATIONS[code].setdefault('Aliases', {}).update(aliases)
-            continue
-        BIBLE_TRANSLATIONS[code] = {
-            'Language': language,
-            'Books': book_map,
-            BIBLE_KEY_COPYRIGHT: copyright_url(slug),
-            'Aliases': aliases,
-        }
-
-
-_register_other_language_editions()
 '''
 The mapping of supported translations and associated Bible data. English book names are the common variant
 (for example 'Song Of Songs' rather than 'Song Of Solomon'). Hebrew, Greek and the other-language editions
-use the book names Bible Gateway publishes, and also accept the English names. Editions that publish
-deuterocanonical books include those books under the names and chapter counts of that edition.
-NRSV and NRSVUE still omit them; the experimental NRSVUE Apocrypha extractor covers that one edition.
+use the book names Bible Gateway publishes, and also accept the English names.
 '''
 
 if __name__ == "__main__":  # pragma: no cover
