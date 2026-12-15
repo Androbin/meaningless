@@ -549,14 +549,12 @@ class UnitTests(unittest.TestCase):
         samples = {
             'AMPC': ('John 1:1', 'In the beginning [before all time] was the Word'),
             'CEB': ('John 1:1', 'In the beginning was the Word'),
-            'CEV': ('John 1:1', 'who is called the Word'),
             'CSBA': ('John 1:1', 'the Word was with God'),
             'DARBY': ('John 1:1', 'In [the] beginning was the Word'),
             'DLNT': ('John 1:1', 'In the beginning was the Word'),
             'DRA': ('John 1:1', 'In the beginning was the Word'),
             'EASY': ('John 1:1', 'the Word was already there'),
             'ERV': ('John 1:1', 'Before the world began, the Word was there'),
-            'GNT': ('John 1:1', 'the Word already existed'),
             'HCSB': ('John 1:1', 'the Word was with God'),
             'ICB': ('John 1:1', 'Before the world began, there was the Word'),
             'NCB': ('John 1:1', 'In the beginning was the Word'),
@@ -569,7 +567,6 @@ class UnitTests(unittest.TestCase):
             'RGT': ('John 1:1', 'In the beginning was the Word'),
             'RSVCE': ('John 1:1', 'In the beginning was the Word'),
             'TLV': ('John 1:1', 'In the beginning was the Word'),
-            'WE': ('John 1:1', 'The Word already was'),
             'WYC': ('John 1:1', 'In the beginning was the word'),
         }
         banned = ('Footnotes', 'Cross references', 'Read full chapter', '<a ', '<sup')
@@ -661,8 +658,7 @@ class UnitTests(unittest.TestCase):
                 ('SBLGNT', 'Genesis 1:1'),
                 ('HHH', 'Genesis 1:1'),
                 ('DLNT', 'Genesis 1:1'),
-                ('MOUNCE', 'Genesis 1:1'),
-                ('WE', 'Genesis 1:1')):
+                ('MOUNCE', 'Genesis 1:1')):
             bible = WebExtractor(translation=translation)
             self.assertRaises(InvalidSearchError, bible.search, passage)
 

@@ -28,6 +28,18 @@ _COPYRIGHTED_BASELINE_CHAPTER = ('Revelation', 21)
 _COPYRIGHTED_CHAPTER_DIGESTS_PATH = './static/system_tests_bible_translations/copyrighted_chapter_digests.json'
 _COPYRIGHTED_CHAPTER_DIGESTS = None
 
+# Verses exercised for every New Testament edition. Includes known omissions and nearby edge cases
+# such as the ending of Mark and the pericope adulterae. Kept local to the tests so common.py only
+# exposes TRANSLATIONS_WITH_OMITTED_PASSAGES for the downloader.
+_OMITTED_PASSAGE_CHECKS = (
+    ('Matthew', 'Mateo', ((9, 34), (12, 47), (17, 21), (18, 11), (21, 44), (23, 14))),
+    ('Mark', 'Marcos', ((7, 16), (9, 44), (9, 46), (11, 26), (15, 28), (16, 9), (16, 20))),
+    ('Luke', 'Lucas', ((17, 36), (22, 20), (22, 43), (22, 44), (23, 17), (24, 12), (24, 40))),
+    ('John', 'Juan', ((5, 4), (7, 53), (8, 11))),
+    ('Acts', 'Hechos', ((8, 37), (15, 34), (24, 7), (28, 29))),
+    ('Romans', 'Romanos', ((16, 24),)),
+)
+
 
 def _uses_text_fixtures(translation):
     return translation in _PUBLIC_DOMAIN_TRANSLATIONS or translation in _PREEXISTING_TRANSLATIONS
@@ -133,7 +145,7 @@ class UnitTests(unittest.TestCase):
         downloader = JSONDownloader(translation=translation, enable_multiprocessing=False, get_raw_output=True,
                                     default_directory=download_path)
         use_spanish_names = common.get_translation_language(translation) == 'Español'
-        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
+        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
             book = spanish_book if use_spanish_names else english_book
             chapters = sorted({chapter for chapter, _passage in verse_pairs})
             # download_chapters fetches the whole span so the downloader builds the chapter map itself.
@@ -142,14 +154,14 @@ class UnitTests(unittest.TestCase):
 
         bible = JSONExtractor(translation=translation, default_directory=download_path)
         if _uses_text_fixtures(translation):
-            for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
+            for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
                 book = spanish_book if use_spanish_names else english_book
                 for chapter, passage in verse_pairs:
                     self.check_with_static_passage_contents(translation, book, chapter, passage,
                                                             bible.get_passage(book, chapter, passage), False)
             return
 
-        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
+        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
             book = spanish_book if use_spanish_names else english_book
             for chapter in sorted({chapter for chapter, _passage in verse_pairs}):
                 self._assert_chapter_digest(translation, book, chapter, bible.get_chapter(book, chapter))
@@ -359,9 +371,6 @@ class UnitTests(unittest.TestCase):
     def test_translation_ceb(self):
         self._check_translation('CEB')
 
-    def test_translation_cev(self):
-        self._check_translation('CEV')
-
     def test_translation_csba(self):
         self._check_translation('CSBA')
 
@@ -382,9 +391,6 @@ class UnitTests(unittest.TestCase):
 
     def test_translation_exb(self):
         self._check_translation('EXB')
-
-    def test_translation_gnt(self):
-        self._check_translation('GNT')
 
     def test_translation_hcsb(self):
         self._check_translation('HCSB')
@@ -449,9 +455,6 @@ class UnitTests(unittest.TestCase):
 
     def test_translation_voice(self):
         self._check_translation('VOICE')
-
-    def test_translation_we(self):
-        self._check_translation('WE', contains_ot=False)
 
     def test_translation_whnu(self):
         self._check_translation('WHNU', contains_ot=False)

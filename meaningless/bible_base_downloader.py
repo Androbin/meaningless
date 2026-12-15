@@ -11,8 +11,6 @@ class BaseDownloader:
     An downloader object that stores Bible passages into a local file
     """
 
-    # See common.TRANSLATIONS_WITH_OMITTED_PASSAGES
-
     def __init__(self, file_writing_function, translation='NIV', show_passage_numbers=True,
                  default_directory=os.getcwd(), strip_excess_whitespace=False, enable_multiprocessing=True,
                  use_ascii_punctuation=False, file_extension='', write_key_as_string=False, capitalise_small_caps=False,

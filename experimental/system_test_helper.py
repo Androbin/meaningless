@@ -1,8 +1,21 @@
 import os
 import sys
+import time
 sys.path.append('../')
 from meaningless import WebExtractor, YAMLDownloader, yaml_file_interface
 from meaningless.utilities import common
+
+
+# Kept in sync with test/system_tests_bible_translations.py. Local to this helper so common.py
+# only exposes TRANSLATIONS_WITH_OMITTED_PASSAGES for the downloader.
+_OMITTED_PASSAGE_CHECKS = (
+    ('Matthew', 'Mateo', ((9, 34), (12, 47), (17, 21), (18, 11), (21, 44), (23, 14))),
+    ('Mark', 'Marcos', ((7, 16), (9, 44), (9, 46), (11, 26), (15, 28), (16, 9), (16, 20))),
+    ('Luke', 'Lucas', ((17, 36), (22, 20), (22, 43), (22, 44), (23, 17), (24, 12), (24, 40))),
+    ('John', 'Juan', ((5, 4), (7, 53), (8, 11))),
+    ('Acts', 'Hechos', ((8, 37), (15, 34), (24, 7), (28, 29))),
+    ('Romans', 'Romanos', ((16, 24),)),
+)
 
 
 def write_baseline(folder, translation, search, index):
@@ -86,22 +99,24 @@ if __name__ == "__main__":
     books_with_omissions = []
     if 2 in stages:
         print('Note: Only the chapters that contain the checked verses are downloaded.')
-        downloader = YAMLDownloader(translation=download_translation, enable_multiprocessing=False, get_raw_output=True)
-        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
+        translation_folder = f'{output_folder}/{download_translation}'
+        downloader = YAMLDownloader(translation=download_translation, enable_multiprocessing=False,
+                                    default_directory=translation_folder)
+        stage2_started = time.perf_counter()
+        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
             book = spanish_book if use_spanish_names else english_book
             if common.get_chapter_count(book, download_translation) <= 0:
                 continue
             books_with_omissions.append(book)
             chapters = sorted({chapter for chapter, _passage in verse_pairs})
-            document = downloader.download_chapters(book, chapters[0], chapters[-1])
-            book_folder = f'{output_folder}/{download_translation}'
-            os.makedirs(book_folder, exist_ok=True)
-            yaml_file_interface.write(f'{book_folder}/{book}.yaml', document)
+            downloader.download_chapters(book, chapters[0], chapters[-1])
+        print(f'Stage 2 downloads completed in {time.perf_counter() - stage2_started:.1f}s '
+              f'({len(books_with_omissions)} books, sequential chapter spans).')
     input(f'Stage 2 completed. {continue_message}')
 
     input(f'Stage 3: Test data for omitted passages. {continue_message}')
     if 3 in stages:
-        for english_book, spanish_book, verse_pairs in common.SYSTEM_TEST_OMITTED_PASSAGES:
+        for english_book, spanish_book, verse_pairs in _OMITTED_PASSAGE_CHECKS:
             book = spanish_book if use_spanish_names else english_book
             if book not in books_with_omissions:
                 continue

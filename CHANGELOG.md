@@ -1,11 +1,10 @@
 # Change Log
 
 ## 1.5.0
-- Added translation support for additional English Bible Gateway editions: AMPC, CEB, CEV, CSBA, DARBY, DLNT, DRA, EASY, ERV, EXB, GNT, HCSB, ICB, MOUNCE, NABRE, NCB, NCV, NIRV, NRSVA, NRSVACE, NRSVCE, NTFE, OJB, RGT, RSVCE, TLV, VOICE, WE, WYC
+- Added translation support for additional English Bible Gateway editions: AMPC, CEB, CSBA, DARBY, DLNT, DRA, EASY, ERV, EXB, HCSB, ICB, MOUNCE, NABRE, NCB, NCV, NIRV, NRSVA, NRSVACE, NRSVCE, NTFE, OJB, RGT, RSVCE, TLV, VOICE, WYC
 - Added Hebrew support for WLC and HHH, and Greek New Testament support for SBLGNT, THGNT, TR1550, TR1894 and WHNU
-- Added the remaining Bible Gateway editions that publish passage text in other languages
+- Added Bible Gateway editions in other languages: ABTAG1978, ABTAG2001, ADB1905, ALB, AMD, AMU, APSD-CEB, ARC, ASND, B21, BB, BD2011, BDG, BDS, BERV, BG1940, BLP, BLPH, BOB, BPB, BPH, BPT, BULG, BWM, BYO, CARS, CARSA, CARST, CBT, CCB, CCBT, CCL, CCO, CEI, CHR, CKW, CNVS, CNVT, CRO, CSBS, CSBT, CST, CUV, CUVMPS, CUVMPT, CUVS, DHH, DN1933, DNB1930, ERV-AR, ERV-AWA, ERV-BG, ERV-HI, ERV-HU, ERV-MR, ERV-NE, ERV-OR, ERV-PA, ERV-RU, ERV-SR, ERV-TA, ERV-TH, ERV-UK, ERV-UR, ERV-ZH, FSV, GERV, HCV, HLGN, HNZ-RI, HOF, HTB, HWP, ICELAND, JAC, JBS, JERV, JLB, KAR, KEK, KERV, KLB, KOERV, KSS, LB, LBLA, LCB, LND, LSG, LUTH1545, MAORI, MBBTAG, MBBTAG-DC, MNT, MTDS, MVC, MVJ, NA-TWI, NAV, NBLA, NBTN, NBV, NCA, NEG1979, NGU, NGU-DE, NP, NPK, NR1994, NR2006, NRT, NSP, NT-HU, NTLH, NTLR, NTV, NTV-BIBLE, NUB, NVB, NVI, NVI-PT, NVT, OL, PDT, QUT, R1933, RCU17SS, RCU17TS, REIMER, RMNN, RUSV, RVA-2015, RVC, RVR1960, RVR1977, RVR1995, SCH1951, SCH2000, SFB, SFB15, SG21, SHB, SHP, SNC, SND, SNT, SOM, SRV-BRG, SV1917, SVL, SZ-PL, TERV, TKU, TLA, TNCV, UBG, UKR, USP, VFL, VKF, VULGATE
 - Added `show_inline_notes`, `show_commentary_asides` and `show_inline_headings` to optionally keep Expanded Bible notes, The Voice commentary asides, and inline verse headings
-- The Mounce reverse interlinear keeps each English word together with its transliterated lemma
 
 ## 1.4.0
 - Added `get_raw_output` flag to Base Downloader to obtain passage output as a data structure instead of writing to a local file
